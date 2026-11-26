@@ -1,0 +1,43 @@
+name: Refresh profile
+
+# Redraws the stats card, contribution graph and package cards, and writes the
+# five latest repos into README.md.
+#
+# GitHub may start scheduled runs late (often 5-30 min, longer under load) or skip
+# them, especially at the top of the hour. So: an off-peak minute, a second daily
+# run as a backup (it commits nothing if the first one already did the work),
+# and a manual "Run workflow" button.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+    - cron: "47 16 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/**, .github/workflows/refresh-cards.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/build.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit if anything changed
+        run: |
+          git add README.md assets
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "refresh profile"
+          # a delayed run can overlap with your own pushes; rebase instead of failing
+          git pull --rebase origin main
+          git push

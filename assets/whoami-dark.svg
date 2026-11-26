@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="whoami: name: Dirk Jan, design-minded developer, Netherlands; builds: Laravel packages, Filament panels and Livewire apps; stack: Laravel · Filament · Livewire · Tailwind CSS · daisyUI; flow: AI-powered, with Claude Code in the loop">
+<clipPath id="c"><rect width="1200" height="300" rx="16"/></clipPath>
+<g clip-path="url(#c)"><rect width="1200" height="300" fill="#040d1c"/>
+<rect x="1040" y="-40" width="200" height="200" rx="8" fill="#123461"/><rect x="1080" y="150" width="80" height="80" rx="6" fill="#fd0201"/>
+<text x="56" y="70" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" font-weight="700" fill="#ffffff"><tspan fill="#fd0201">$</tspan> whoami</text>
+<text x="56" y="122" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#a8dffd" opacity="0.75">name</text><text x="180" y="122" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#ffffff">Dirk Jan, design-minded developer, Netherlands</text>
+<text x="56" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#a8dffd" opacity="0.75">builds</text><text x="180" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#ffffff">Laravel packages, Filament panels and Livewire apps</text>
+<text x="56" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#a8dffd" opacity="0.75">stack</text><text x="180" y="202" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#ffffff">Laravel · Filament · Livewire · Tailwind CSS · daisyUI</text>
+<text x="56" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#a8dffd" opacity="0.75">flow</text><text x="180" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#ffffff">AI-powered, with Claude Code in the loop</text>
+</g></svg>

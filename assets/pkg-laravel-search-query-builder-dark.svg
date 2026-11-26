@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="230" viewBox="0 0 600 230" role="img" aria-label="laravel-search-query-builder: A Illuminate\Database\Query\Builder macro to easily search on multiple database columns. ★ 0  ·  603 installs  ·  PHP">
+<clipPath id="c"><rect width="600" height="230" rx="16"/></clipPath>
+<g clip-path="url(#c)"><rect width="600" height="230" fill="#040d1c"/>
+<rect x="500" y="-30" width="120" height="120" rx="8" fill="#123461"/><rect x="540" y="28" width="36" height="36" rx="4" fill="#fd0201"/>
+<text x="36" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#ffffff">laravel-search-query-builder</text>
+<text x="36" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#a8dffd">A Illuminate\Database\Query\Builder macro to</text>
+<text x="36" y="136" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#a8dffd">easily search on multiple database columns.</text>
+<text x="36" y="196" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#ffffff">★ 0  ·  603 installs  ·  PHP</text>
+</g></svg>
