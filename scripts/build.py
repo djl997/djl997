@@ -15,12 +15,7 @@ from html import escape
 from pathlib import Path
 
 USER = "djl997"
-FEATURED = [  # order shown in README, keep in sync with the cards there
-    "blade-shortcuts",
-    "laravel-search-query-builder",
-    "laravel-actor-is-active",
-    "laravel-maintenance-scheduler",
-]
+FEATURED = 4  # package cards in README: the most installed packages whose repo isn't archived
 OUT = Path(__file__).resolve().parent.parent / "assets"
 RED = "#fd0201"
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
@@ -80,18 +75,23 @@ def get(url, data=None):
 def fetch():
     repos = [r for r in get(f"https://api.github.com/users/{USER}/repos?per_page=100") if not r["fork"]]
     names = get(f"https://packagist.org/packages/list.json?vendor={USER}")["packageNames"]
-    installs, daily = {}, {}  # repo name -> totals / {date: installs}, so a renamed package counts towards its repo
+    installs, pkgs = {}, {}  # repo name -> total installs / package names, so a renamed package counts towards its repo
     for name in names:
         p = get(f"https://packagist.org/packages/{name}.json")["package"]
         repo = p["repository"].rstrip("/").split("/")[-1]
         installs[repo] = installs.get(repo, 0) + p["downloads"]["total"]
-        if repo in FEATURED:
+        pkgs.setdefault(repo, []).append(name)
+    active = {r["name"] for r in repos if not r["archived"]}
+    featured = sorted((r for r in installs if r in active), key=installs.get, reverse=True)[:FEATURED]
+    daily = {}  # repo name -> {date: installs}
+    for repo in featured:
+        for name in pkgs[repo]:
             s = get(f"https://packagist.org/packages/{name}/stats/all.json?average=daily")
             for d, v in zip(s["labels"], next(iter(s["values"].values()), [])):
                 daily.setdefault(repo, {})[d] = daily.get(repo, {}).get(d, 0) + v
     q = '{user(login:"%s"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{contributionCount date weekday}}}}}}' % USER
     cal = get("https://api.github.com/graphql", {"query": q})["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    return repos, installs, daily, cal
+    return repos, installs, featured, daily, cal
 
 
 def svg(w, h, label, t, body, fonts=("display", "mono"), frame=None, offset=0):
@@ -241,27 +241,43 @@ def package_card(t, repo, installs, daily, offset):
     return svg(600, 274, f'{repo["name"]}: {desc} {meta}', t, body, frame="border", offset=offset)
 
 
-def write_latest(repos, n=5):
-    """Replace the block between the latest-repos markers in README.md."""
-    latest = sorted((r for r in repos if r["name"] != USER), key=lambda r: r["created_at"], reverse=True)[:n]
-    lines = [f'- **[{r["name"]}]({r["html_url"]})**'
-             + (f' · {r["description"].strip()}' if r["description"] else "")
-             + f' · ★ {r["stargazers_count"]} · created {r["created_at"][:10]}'
-             for r in latest]
+def write_block(marker, lines):
+    """Replace the block between the <!-- marker:start/end --> comments in README.md."""
     readme = OUT.parent / "README.md"
     text = readme.read_text()
-    start, end = "<!-- latest-repos:start -->", "<!-- latest-repos:end -->"
+    start, end = f"<!-- {marker}:start -->", f"<!-- {marker}:end -->"
     if start not in text or end not in text:
         raise SystemExit(f"README.md is missing the {start} / {end} markers")
     head, rest = text.split(start, 1)
     readme.write_text(head + start + "\n" + "\n".join(lines) + "\n" + end + rest.split(end, 1)[1])
 
 
+def latest_lines(repos, n=5):
+    latest = sorted((r for r in repos if r["name"] != USER and not r["archived"]), key=lambda r: r["created_at"], reverse=True)[:n]
+    return [f'- **[{r["name"]}]({r["html_url"]})**'
+            + (f' · {r["description"].strip()}' if r["description"] else "")
+            + f' · ★ {r["stargazers_count"]} · created {r["created_at"][:10]}'
+            for r in latest]
+
+
+def package_lines(featured, by_name):
+    lines = ['<p align="center">']
+    for name in featured:
+        alt = escape(f'{name}: {(by_name[name]["description"] or "").replace("`", "").rstrip(".")}, with a chart of installs over time')
+        lines.append(f'<a href="{by_name[name]["html_url"]}"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-{name}-dark.svg">'
+                     f'<img src="assets/pkg-{name}-light.svg" width="49%" alt="{alt}"></picture></a>')
+    return lines + ["</p>"]
+
+
 def main():
     assert streaks([1, 1, 0, 1, 1, 1, 0]) == (3, 3) and streaks([0, 1, 1]) == (2, 2) and streaks([]) == (0, 0)
-    repos, installs, daily, cal = fetch()
-    write_latest(repos)
+    repos, installs, featured, daily, cal = fetch()
     by_name = {r["name"]: r for r in repos}
+    write_block("latest-repos", latest_lines(repos))
+    write_block("packages", package_lines(featured, by_name))
+    for old in OUT.glob("pkg-*.svg"):  # cards of packages that dropped out (archived, overtaken)
+        if old.stem.rsplit("-", 1)[0][4:] not in featured:
+            old.unlink()
     stats = [
         (cal["totalContributions"], "contributions last year"),
         (sum(installs.values()), "Packagist installs"),
@@ -272,7 +288,7 @@ def main():
         (OUT / f"header-{mode}.svg").write_text(header_card(t))
         (OUT / f"stats-{mode}.svg").write_text(stats_card(t, stats, [w["contributionDays"] for w in cal["weeks"]]))
         (OUT / f"whoami-{mode}.svg").write_text(whoami_card(t))
-        for i, name in enumerate(FEATURED):
+        for i, name in enumerate(featured):
             (OUT / f"pkg-{name}-{mode}.svg").write_text(package_card(t, by_name[name], installs.get(name, 0), daily.get(name, {}), 1.7 + i * .15))
 
 
