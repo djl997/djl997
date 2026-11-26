@@ -50,6 +50,7 @@ CSS = """
 .pop{animation:pop .5s cubic-bezier(.2,.8,.2,1) backwards}
 .land{animation:land 1s cubic-bezier(.34,1.56,.64,1) backwards}
 .draw{stroke-dasharray:1;animation:draw 1.4s cubic-bezier(.6,0,.2,1) backwards}
+.up,.fade,.pop,.land,.draw{animation-delay:var(--o)}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.2)}}
@@ -63,7 +64,7 @@ CSS = """
 
 
 def at(s):
-    return f' style="animation-delay:{s:.2f}s"'
+    return f' style="animation-delay:calc(var(--o) + {s:.2f}s)"'
 
 
 def get(url, data=None):
@@ -93,9 +94,11 @@ def fetch():
     return repos, installs, daily, cal
 
 
-def svg(w, h, label, t, body, fonts=("display", "mono"), frame=None):
-    """frame: "fill" paints the card blue, "border" outlines it, None leaves it transparent on the page."""
-    css = "".join(FACES[f] for f in fonts) + CSS
+def svg(w, h, label, t, body, fonts=("display", "mono"), frame=None, offset=0):
+    """frame: "fill" paints the card blue, "border" outlines it, None leaves it transparent on the page.
+    offset: seconds before this card starts animating, so the page plays top to bottom.
+    An <img> SVG can't know when it scrolls into view, so this cascade is the closest we get."""
+    css = "".join(FACES[f] for f in fonts) + "svg{--o:%ss}" % offset + CSS
     bg = {"fill": f'<rect width="{w}" height="{h}" fill="{t["bg"]}"/>',
           "border": f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="15" fill="none" stroke="{t["sq"]}" stroke-width="2"/>'}.get(frame, "")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}">\n'
@@ -126,7 +129,7 @@ def header_card(t):
         + kicker(72, 64, "Dirk Jan · Netherlands", t)
         + '<clipPath id="n"><rect x="0" y="80" width="760" height="160"/></clipPath>'
         f'<g clip-path="url(#n)"><text class="d" x="62" y="196" font-size="148" letter-spacing="-5" fill="{t["fg"]}" '
-        f'style="animation:rise 1s cubic-bezier(.2,.8,.2,1) .15s backwards">djl997</text></g>\n'
+        f'style="animation:rise 1s cubic-bezier(.2,.8,.2,1) calc(var(--o) + .15s) backwards">djl997</text></g>\n'
         f'<text class="m up" x="72" y="262" font-size="19" fill="{t["sub"]}"{at(.5)}>Design-minded developer with an AI-powered workflow</text>\n'
         f'<g class="up"{at(.65)}><rect x="72" y="288" width="152" height="44" rx="22" fill="{t["sub"]}"/>'
         f'<path transform="translate(92 299) scale(0.92)" fill="{t["bg"]}" d="{x_logo}"/>'
@@ -150,14 +153,14 @@ def whoami_card(t):
     # type the command, print the output, leave a blinking red cursor
     body += (f'\n<text class="m" x="56" y="72" font-size="24" font-weight="600" fill="{RED}">$</text>'
              f'<text class="m" x="86" y="72" font-size="24" font-weight="600" fill="{t["fg"]}" '
-             f'style="animation:type .6s steps(6,end) .35s backwards">whoami</text>\n')
+             f'style="animation:type .6s steps(6,end) calc(var(--o) + .35s) backwards">whoami</text>\n')
     for i, (k, v) in enumerate(rows):
         y = 126 + i * 40
         body += (f'<g class="fade"{at(1.1 + i * .12)}><text class="m" x="56" y="{y}" font-size="19" fill="{t["sub"]}" opacity="0.7">{k}</text>'
                  f'<text class="m" x="190" y="{y}" font-size="19" fill="{t["fg"]}">{escape(v)}</text></g>\n')
     body += (f'<g class="fade"{at(1.75)}><text class="m" x="56" y="296" font-size="24" font-weight="600" fill="{RED}">$</text>'
-             f'<rect x="86" y="276" width="13" height="25" fill="{RED}" style="animation:blink 1.1s steps(1) 2.2s infinite"/></g>\n')
-    return svg(1200, 330, "whoami: " + "; ".join(f"{k}: {v}" for k, v in rows), t, body, fonts=("mono",))
+             f'<rect x="86" y="276" width="13" height="25" fill="{RED}" style="animation:blink 1.1s steps(1) calc(var(--o) + 2.2s) infinite"/></g>\n')
+    return svg(1200, 330, "whoami: " + "; ".join(f"{k}: {v}" for k, v in rows), t, body, fonts=("mono",), offset=.6)
 
 
 def streaks(days):
@@ -207,10 +210,10 @@ def stats_card(t, stats, weeks):
              + "".join(f'<rect x="{1008 + i * 18}" y="411" width="14" height="14" rx="3" fill="{c}"/>' for i, c in enumerate(t["heat"]))
              + f'<text class="m" x="1144" y="424" font-size="14" fill="{t["sub"]}" text-anchor="end">more</text></g>\n')
     label = "On GitHub and Packagist: " + ", ".join(f"{v:,} {l}" for v, l in stats) + f"; longest streak {longest} days, current streak {current} days"
-    return svg(1200, 456, label, t, body)
+    return svg(1200, 456, label, t, body, offset=1.1)
 
 
-def package_card(t, repo, installs, daily):
+def package_card(t, repo, installs, daily, offset):
     desc = (repo["description"] or "").replace("`", "")
     lines = textwrap.wrap(desc, 52, max_lines=2, placeholder="…")
     meta = f'★ {repo["stargazers_count"]}  ·  {installs:,} installs  ·  {repo["language"] or "PHP"}'
@@ -235,7 +238,7 @@ def package_card(t, repo, installs, daily):
                  f'<text class="m fade" x="564" y="246" font-size="13" fill="{t["sub"]}" opacity="0.7" text-anchor="end"{at(.4)}>'
                  f'since {MONTHS[int(days[0][0][5:7]) - 1]} {days[0][0][:4]}</text>\n')
     body += f'<text class="m fade" x="36" y="246" font-size="15" font-weight="600" fill="{t["fg"]}"{at(.4)}>{escape(meta)}</text>\n'
-    return svg(600, 274, f'{repo["name"]}: {desc} {meta}', t, body, frame="border")
+    return svg(600, 274, f'{repo["name"]}: {desc} {meta}', t, body, frame="border", offset=offset)
 
 
 def write_latest(repos, n=5):
@@ -269,8 +272,8 @@ def main():
         (OUT / f"header-{mode}.svg").write_text(header_card(t))
         (OUT / f"stats-{mode}.svg").write_text(stats_card(t, stats, [w["contributionDays"] for w in cal["weeks"]]))
         (OUT / f"whoami-{mode}.svg").write_text(whoami_card(t))
-        for name in FEATURED:
-            (OUT / f"pkg-{name}-{mode}.svg").write_text(package_card(t, by_name[name], installs.get(name, 0), daily.get(name, {})))
+        for i, name in enumerate(FEATURED):
+            (OUT / f"pkg-{name}-{mode}.svg").write_text(package_card(t, by_name[name], installs.get(name, 0), daily.get(name, {}), 1.7 + i * .15))
 
 
 if __name__ == "__main__":
