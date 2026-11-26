@@ -2,15 +2,15 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/whoami-dark.svg"><img src="assets/whoami-light.svg" width="100%" alt="whoami: Dirk Jan, design-minded developer from the Netherlands. Builds Laravel packages, Filament panels and Livewire apps with Laravel, Filament, Livewire, Tailwind CSS and daisyUI, in an AI-powered workflow with Claude Code."></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg"><img src="assets/stats-light.svg" width="100%" alt="Contributions in the last year, Packagist installs, stars earned and open-source packages, with a contribution heatmap"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg"><img src="assets/stats-light.svg" width="100%" alt="Contributions in the last year, Packagist installs, stars earned and open-source packages, with a contribution heatmap and contribution streaks"></picture>
 
 ### What I ship
 
 <p align="center">
-<a href="https://github.com/djl997/blade-shortcuts"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-blade-shortcuts-dark.svg"><img src="assets/pkg-blade-shortcuts-light.svg" width="49%" alt="Blade Shortcuts: a library of helpful Laravel Blade directives"></picture></a>
-<a href="https://github.com/djl997/laravel-search-query-builder"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-laravel-search-query-builder-dark.svg"><img src="assets/pkg-laravel-search-query-builder-light.svg" width="49%" alt="Laravel Search Query Builder: search on multiple database columns"></picture></a>
-<a href="https://github.com/djl997/laravel-actor-is-active"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-laravel-actor-is-active-dark.svg"><img src="assets/pkg-laravel-actor-is-active-light.svg" width="49%" alt="Laravel Actor Is Active: online status for an actor model"></picture></a>
-<a href="https://github.com/djl997/laravel-maintenance-scheduler"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-laravel-maintenance-scheduler-dark.svg"><img src="assets/pkg-laravel-maintenance-scheduler-light.svg" width="49%" alt="Laravel Maintenance Scheduler: app version, release schedule, changelog and maintenance mode"></picture></a>
+<a href="https://github.com/djl997/blade-shortcuts"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-blade-shortcuts-dark.svg"><img src="assets/pkg-blade-shortcuts-light.svg" width="49%" alt="Blade Shortcuts: a library of helpful Laravel Blade directives, with a chart of installs over time"></picture></a>
+<a href="https://github.com/djl997/laravel-search-query-builder"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-laravel-search-query-builder-dark.svg"><img src="assets/pkg-laravel-search-query-builder-light.svg" width="49%" alt="Laravel Search Query Builder: search on multiple database columns, with a chart of installs over time"></picture></a>
+<a href="https://github.com/djl997/laravel-actor-is-active"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-laravel-actor-is-active-dark.svg"><img src="assets/pkg-laravel-actor-is-active-light.svg" width="49%" alt="Laravel Actor Is Active: online status for an actor model, with a chart of installs over time"></picture></a>
+<a href="https://github.com/djl997/laravel-maintenance-scheduler"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/pkg-laravel-maintenance-scheduler-dark.svg"><img src="assets/pkg-laravel-maintenance-scheduler-light.svg" width="49%" alt="Laravel Maintenance Scheduler: app version, release schedule, changelog and maintenance mode, with a chart of installs over time"></picture></a>
 </p>
 
 ### Latest repos
